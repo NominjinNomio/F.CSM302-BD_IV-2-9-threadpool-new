@@ -1,0 +1,34 @@
+name: build-and-test
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir: [BD_1, BD_2]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make
+      - name: Tests
+        run: make test
+      - name: ThreadSanitizer
+        run: make tsan
+  macos:
+    runs-on: macos-latest
+    continue-on-error: true   # Linux дээр л бүрэн шалгасан (Known issues)
+    strategy:
+      matrix:
+        dir: [BD_1, BD_2]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make CC=clang
+      - name: Tests
+        run: make test
